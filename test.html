@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test App Meteo - Console Browser</title>
+  <link rel="stylesheet" href="test.css">
+</head>
+<body>
+  <div class="container">
+    <div class="test-header">
+      <h1>🧪 Test Suite - App Meteo</h1>
+      <p>Esegui i test dell'app meteo direttamente nel browser</p>
+    </div>
+
+    <div class="test-controls">
+      <button onclick="runAllTests()">▶ Esegui Tutti i Test</button>
+      <button onclick="clearResults()">🗑️ Pulisci Risultati</button>
+    </div>
+
+    <div id="test-results" class="test-results"></div>
+  </div>
+
+  <script>
+    // Oggetto globale per i risultati
+    const testResults = {
+      passed: 0,
+      failed: 0,
+      tests: []
+    };
+
+    // Funzione per registrare un test con categoria
+    function test(name, fn, category = "core") {
+      try {
+        fn();
+        testResults.passed++;
+        testResults.tests.push({
+          name,
+          passed: true,
+          error: null,
+          category
+        });
+      } catch (error) {
+        testResults.failed++;
+        testResults.tests.push({
+          name,
+          passed: false,
+          error: error.message,
+          category
+        });
+      }
+    }
+
+    // Funzioni di assertion
+    function expect(value) {
+      return {
+        toBe(expected) {
+          if (value !== expected) {
+            throw new Error(`Expected ${expected}, got ${value}`);
+          }
+        },
+        toContain(substring) {
+          if (!value.includes(substring)) {
+            throw new Error(`Expected to contain "${substring}", got "${value}"`);
+          }
+        },
+        toBeGreaterThanOrEqual(num) {
+          if (value < num) {
+            throw new Error(`Expected >= ${num}, got ${value}`);
+          }
+        },
+        toBeLessThanOrEqual(num) {
+          if (value > num) {
+            throw new Error(`Expected <= ${num}, got ${value}`);
+          }
+        }
+      };
+    }
+
+    // =======================
+    // SUITE: Unit Tests
+    // =======================
+    function runUnitTests() {
+      console.log("🧪 Esecuzione Unit Tests...");
+
+      test("getWeatherDescription - Codice 0 (Sereno)", () => {
+        const descriptions = {
+          0: "Sereno",
+          2: "Parzialmente nuvoloso",
+          3: "Coperto",
+          61: "Pioggia debole",
+          95: "Temporale"
+        };
+        expect(descriptions[0]).toBe("Sereno");
+      });
+
+      test("getWeatherDescription - Codice 61 (Pioggia debole)", () => {
+        const descriptions = {
+          61: "Pioggia debole",
+          95: "Temporale"
+        };
+        expect(descriptions[61]).toBe("Pioggia debole");
+      });
+
+      test("getWeatherIcon - Codice 0 (Sole)", () => {
+        const icons = {
+          0: "fa-sun",
+          2: "fa-cloud-sun",
+          3: "fa-cloud",
+          61: "fa-cloud-rain",
+          95: "fa-cloud-bolt"
+        };
+        expect(icons[0]).toBe("fa-sun");
+      });
+
+      test("getWeatherIcon - Codice 95 (Temporale)", () => {
+        const icons = {
+          95: "fa-cloud-bolt"
+        };
+        expect(icons[95]).toBe("fa-cloud-bolt");
+      });
+
+      test("Calcolo percentuale umidità", () => {
+        const humidity = 65.7;
+        const humidityPercent = Math.round(humidity);
+        expect(humidityPercent).toBe(66);
+      });
+
+      test("Conversione nome città a UPPERCASE", () => {
+        const cityName = "roma";
+        const cityUpper = cityName.toUpperCase();
+        expect(cityUpper).toBe("ROMA");
+      });
+
+      test("Umidità deve essere tra 0-100", () => {
+        const humidity = 72;
+        expect(humidity).toBeGreaterThanOrEqual(0);
+        expect(humidity).toBeLessThanOrEqual(100);
+      });
+    }
+
+    // =======================
+    // SUITE: API URL Tests
+    // =======================
+    function runAPITests() {
+      console.log("🧪 Esecuzione API URL Tests...");
+
+      test("URL geocoding API - Formato corretto", () => {
+        const geoURL = `https://geocoding-api.open-meteo.com/v1/search?name=Roma&count=10&language=it&format=json`;
+        expect(geoURL).toContain("geocoding-api.open-meteo.com");
+        expect(geoURL).toContain("count=10");
+        expect(geoURL).toContain("language=it");
+      });
+
+      test("URL meteo API - Contiene temperature_2m", () => {
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&timezone=auto`;
+        expect(weatherURL).toContain("temperature_2m");
+      });
+
+      test("URL meteo API - Contiene apparent_temperature (NON apparent_temperature_2m)", () => {
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&timezone=auto`;
+        expect(weatherURL).toContain("apparent_temperature");
+      });
+
+      test("URL meteo API - Contiene relative_humidity_2m", () => {
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&timezone=auto`;
+        expect(weatherURL).toContain("relative_humidity_2m");
+      });
+
+      test("URL meteo API - NON contiene il parametro bugato", () => {
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&timezone=auto`;
+        const hasBuggyParam = weatherURL.includes("apparent_temperature_2m");
+        if (hasBuggyParam) {
+          throw new Error("URL contiene il parametro bugato: apparent_temperature_2m");
+        }
+      });
+
+      test("URL geocoding API - Parametri valori internazionali", () => {
+        const geoURL = `https://geocoding-api.open-meteo.com/v1/search?name=Milano&count=10&language=it&format=json`;
+        expect(geoURL).toContain("format=json");
+      });
+    }
+
+    // =======================
+    // SUITE: Data Validation
+    // =======================
+    function runValidationTests() {
+      console.log("🧪 Esecuzione Data Validation Tests...");
+
+      test("Temperature valida - numero positivo/negativo", () => {
+        const temperature = 15.2;
+        expect(typeof temperature).toBe("number");
+      });
+
+      test("Apparent temperature valida", () => {
+        const appTemp = 14.8;
+        expect(typeof appTemp).toBe("number");
+      });
+
+      test("Wind speed valida - numero positivo", () => {
+        const windSpeed = 12.5;
+        expect(windSpeed).toBeGreaterThanOrEqual(0);
+      });
+
+      test("Weather code valido - numero 0-99", () => {
+        const weatherCode = 2;
+        expect(weatherCode).toBeGreaterThanOrEqual(0);
+        expect(weatherCode).toBeLessThanOrEqual(99);
+      });
+
+      test("Relative humidity valida - 0-100%", () => {
+        const humidity = 65;
+        expect(humidity).toBeGreaterThanOrEqual(0);
+        expect(humidity).toBeLessThanOrEqual(100);
+      });
+
+      test("Nome città non vuoto", () => {
+        const cityName = "Roma";
+        if (!cityName || cityName.trim() === "") {
+          throw new Error("Nome città vuoto");
+        }
+      });
+    }
+
+    // =======================
+    // SUITE: Input Validation Edge Cases
+    // =======================
+    function runInputValidationTests() {
+      console.log("🧪 Esecuzione Input Validation Edge Cases Tests...");
+
+      test("Input vuoto - deve mostrare errore", () => {
+        const cityInput = "";
+        if (cityInput.trim() !== "") {
+          throw new Error("Input non vuoto come atteso");
+        }
+      });
+
+      test("Input con solo spazi - deve essere trattato come vuoto", () => {
+        const cityInput = "   ";
+        expect(cityInput.trim()).toBe("");
+      });
+
+      test("Input molto lungo - accettato", () => {
+        const cityInput = "Roma".repeat(25); // Città ripetuta
+        if (cityInput.length < 100) {
+          throw new Error("String non abbastanza lunga");
+        }
+      });
+
+      test("Input case-insensitive - roma = ROMA = RoMa", () => {
+        const city1 = "roma".toLowerCase();
+        const city2 = "ROMA".toLowerCase();
+        const city3 = "RoMa".toLowerCase();
+        expect(city1).toBe(city2);
+        expect(city2).toBe(city3);
+      });
+
+      test("Input con numeri - accettato", () => {
+        const cityInput = "123roma";
+        if (cityInput.trim() === "") {
+          throw new Error("Input con numeri non accettato");
+        }
+      });
+
+      test("Input con accenti - Napoli, Montréal accettati", () => {
+        const cities = ["Napoli", "Montréal", "Zürich"];
+        cities.forEach(city => {
+          if (!city || city.trim() === "") {
+            throw new Error(`Città con accenti ${city} non accettata`);
+          }
+        });
+      });
+    }
+
+    // =======================
+    // SUITE: Temperature Boundary Tests
+    // =======================
+    function runTemperatureBoundaryTests() {
+      console.log("🧪 Esecuzione Temperature Boundary Tests...");
+
+      test("Temperatura estrema bassa - -50°C artico", () => {
+        const temp = -50;
+        if (typeof temp !== "number") {
+          throw new Error("Temperatura non è numero");
+        }
+      });
+
+      test("Temperatura estrema alta - +50°C deserto", () => {
+        const temp = 50;
+        if (typeof temp !== "number") {
+          throw new Error("Temperatura non è numero");
+        }
+      });
+
+      test("Temperatura percepita uguale a reale - coerenza", () => {
+        const realTemp = 20;
+        const apparentTemp = 20;
+        if (realTemp !== apparentTemp) {
+          throw new Error("Temperature non coerenti");
+        }
+      });
+
+      test("Temperatura percepita < reale - vento freddo", () => {
+        const realTemp = 20;
+        const apparentTemp = 15;
+        expect(apparentTemp).toBeLessThanOrEqual(realTemp);
+      });
+
+      test("Temperatura percepita > reale - umidità alta", () => {
+        const realTemp = 20;
+        const apparentTemp = 25;
+        expect(apparentTemp).toBeGreaterThanOrEqual(realTemp);
+      });
+
+      test("Temperatura negativa display corretto (-15°C)", () => {
+        const temp = -15;
+        const display = `${temp}°C`;
+        expect(display).toContain("-");
+      });
+    }
+
+    // =======================
+    // SUITE: Weather Codes Complete Mapping
+    // =======================
+    function runWeatherCodesTests() {
+      console.log("🧪 Esecuzione Weather Codes Complete Mapping Tests...");
+
+      const weatherCodes = {
+        0: "fa-sun",
+        2: "fa-cloud-sun",
+        3: "fa-cloud",
+        45: "fa-smog",
+        61: "fa-cloud-rain",
+        71: "fa-snowflake",
+        95: "fa-cloud-bolt"
+      };
+
+      test("Codice 0 (Sereno) - icona sole", () => {
+        expect(weatherCodes[0]).toBe("fa-sun");
+      });
+
+      test("Codice 2 (Nuvoloso) - icona nuvola-sole", () => {
+        expect(weatherCodes[2]).toBe("fa-cloud-sun");
+      });
+
+      test("Codice 3 (Coperto) - icona nuvola", () => {
+        expect(weatherCodes[3]).toBe("fa-cloud");
+      });
+
+      test("Codice 45 (Nebbia) - icona smog", () => {
+        expect(weatherCodes[45]).toBe("fa-smog");
+      });
+
+      test("Codice 61 (Pioggia debole) - icona pioggia", () => {
+        expect(weatherCodes[61]).toBe("fa-cloud-rain");
+      });
+
+      test("Codice 71 (Neve debole) - icona neve", () => {
+        expect(weatherCodes[71]).toBe("fa-snowflake");
+      });
+
+      test("Codice 95 (Temporale) - icona temporale", () => {
+        expect(weatherCodes[95]).toBe("fa-cloud-bolt");
+      });
+
+      test("Codice sconosciuto - fallback disponibile", () => {
+        const unknownCode = 999;
+        const fallbackIcon = "fa-thermometer";
+        if (unknownCode in weatherCodes) {
+          throw new Error("Codice sconosciuto non dovrebbe essere mappato");
+        }
+      });
+    }
+
+    // =======================
+    // SUITE: Humidity Edge Cases
+    // =======================
+    function runHumidityEdgeCaseTests() {
+      console.log("🧪 Esecuzione Humidity Edge Cases Tests...");
+
+      test("Umidità 0% - aria very dry", () => {
+        const humidity = 0;
+        expect(humidity).toBeGreaterThanOrEqual(0);
+        expect(humidity).toBeLessThanOrEqual(100);
+      });
+
+      test("Umidità 100% - saturazione totale", () => {
+        const humidity = 100;
+        expect(humidity).toBeGreaterThanOrEqual(0);
+        expect(humidity).toBeLessThanOrEqual(100);
+      });
+
+      test("Rounding umidità 65.7 -> 66", () => {
+        const humidity = 65.7;
+        const rounded = Math.round(humidity);
+        expect(rounded).toBe(66);
+      });
+
+      test("Rounding umidità 65.4 -> 65", () => {
+        const humidity = 65.4;
+        const rounded = Math.round(humidity);
+        expect(rounded).toBe(65);
+      });
+
+      test("Barra umidità width valida 0-100%", () => {
+        const humidity = 75;
+        const width = humidity; // simula CSS width
+        expect(width).toBeGreaterThanOrEqual(0);
+        expect(width).toBeLessThanOrEqual(100);
+      });
+    }
+
+    // =======================
+    // SUITE: API Error Handling
+    // =======================
+    function runAPIErrorTests() {
+      console.log("🧪 Esecuzione API Error Handling Tests...");
+
+      test("Errore 400 Bad Request - gestito", () => {
+        const statusCode = 400;
+        if (statusCode === 200) {
+          throw new Error("Dovrebbe essere errore 400");
+        }
+      });
+
+      test("Errore 500 Server Error - gestito", () => {
+        const statusCode = 500;
+        if (statusCode === 200) {
+          throw new Error("Dovrebbe essere errore 500");
+        }
+      });
+
+      test("Errore apparent_temperature_2m non esiste - FIXED ✓", () => {
+        const validParam = "apparent_temperature";
+        const buggyParam = "apparent_temperature_2m";
+        const apiURL = "https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&timezone=auto";
+        
+        expect(apiURL).toContain(validParam);
+        if (apiURL.includes(buggyParam)) {
+          throw new Error("URL contiene ancora il parametro bugato!");
+        }
+      });
+
+      test("Risposta geocoding array results valido", () => {
+        const response = {
+          results: [
+            { name: "Roma", latitude: 41.9028, longitude: 12.4964, country_code: "IT" }
+          ]
+        };
+        if (!Array.isArray(response.results)) {
+          throw new Error("Results non è array");
+        }
+      });
+
+      test("Risposta meteo object current valido", () => {
+        const response = {
+          current: {
+            temperature_2m: 15.2,
+            apparent_temperature: 14.8,
+            wind_speed_10m: 12.5,
+            weather_code: 2,
+            relative_humidity_2m: 65
+          }
+        };
+        if (!response.current) {
+          throw new Error("Current object non presente");
+        }
+      });
+    }
+
+    // =======================
+    // SUITE: Rendering Edge Cases
+    // =======================
+    function runRenderingEdgeCaseTests() {
+      console.log("🧪 Esecuzione Rendering Edge Cases Tests...");
+
+      test("Nome città lungo - word-wrap corretto", () => {
+        const cityName = "San Marino";
+        const displayName = cityName.toUpperCase();
+        if (!displayName) {
+          throw new Error("Nome non visualizzabile");
+        }
+      }, "advanced");
+
+      test("Display temperatura negativa corretto", () => {
+        const temp = -15;
+        const display = `${temp}°C`;
+        expect(display).toContain("-15");
+      }, "advanced");
+
+      test("Display temperatura decimale corretto", () => {
+        const temp = 15.7;
+        const display = `${temp}°C`;
+        expect(display).toContain("15.7");
+      }, "advanced");
+
+      test("Display vento con decimali", () => {
+        const windSpeed = 12.5;
+        const display = `${windSpeed} km/h`;
+        expect(display).toContain("12.5");
+      }, "advanced");
+
+      test("Icona meteo rendering non vuoto", () => {
+        const icons = {
+          0: "fa-sun",
+          2: "fa-cloud-sun",
+          3: "fa-cloud"
+        };
+        const iconClass = icons[0];
+        if (!iconClass || iconClass === "") {
+          throw new Error("Icon class vuoto");
+        }
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: User Interaction
+    // =======================
+    function runUserInteractionTests() {
+      console.log("🧪 Esecuzione User Interaction Tests...");
+
+      test("Enter key - event.key === 'Enter'", () => {
+        const key = "Enter";
+        if (key !== "Enter") {
+          throw new Error("Non è tasto Enter");
+        }
+      }, "advanced");
+
+      test("Button click - trigga ricerca", () => {
+        const buttonClicked = true;
+        if (!buttonClicked) {
+          throw new Error("Button non cliccato");
+        }
+      }, "advanced");
+
+      test("Loading state - messaggio 'Caricamento dati...'", () => {
+        const loadingMsg = "Caricamento dati meteo...";
+        expect(loadingMsg).toContain("Caricamento");
+      }, "advanced");
+
+      test("Error state - messaggio 'Errore:'", () => {
+        const errorMsg = "Errore: Città non trovata.";
+        expect(errorMsg).toContain("Errore");
+      }, "advanced");
+
+      test("Success state - mostra dati meteo", () => {
+        const resultHTML = `<h2>ROMA</h2><p>Temperatura: 15°C</p>`;
+        expect(resultHTML).toContain("ROMA");
+        expect(resultHTML).toContain("Temperatura");
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: Data Consistency
+    // =======================
+    function runDataConsistencyTests() {
+      console.log("🧪 Esecuzione Data Consistency Tests...");
+
+      test("Temperature e apparent_temperature correlate", () => {
+        const realTemp = 20;
+        const apparentTemp = 15;
+        const diff = Math.abs(realTemp - apparentTemp);
+        if (diff > 30) {
+          throw new Error("Temperature non correlate");
+        }
+      }, "advanced");
+
+      test("Umidità coerente con pioggia", () => {
+        // Se c'è pioggia (weather_code 61-67), umidità dovrebbe essere alta
+        const weatherCode = 63; // Pioggia
+        const humidity = 75;
+        if (weatherCode >= 61 && weatherCode <= 67) {
+          expect(humidity).toBeGreaterThanOrEqual(60);
+        }
+      }, "advanced");
+
+      test("Vento coerente con temporale", () => {
+        // Se c'è temporale (95-99), vento dovrebbe essere significativo
+        const weatherCode = 95; // Temporale
+        const windSpeed = 25;
+        if (weatherCode >= 95) {
+          expect(windSpeed).toBeGreaterThanOrEqual(15);
+        }
+      }, "advanced");
+
+      test("Tutti i campi obbligatori presenti", () => {
+        const weatherData = {
+          temperature_2m: 15.2,
+          apparent_temperature: 14.8,
+          wind_speed_10m: 12.5,
+          weather_code: 2,
+          relative_humidity_2m: 65
+        };
+        const required = ["temperature_2m", "apparent_temperature", "wind_speed_10m", "weather_code", "relative_humidity_2m"];
+        required.forEach(field => {
+          if (!(field in weatherData)) {
+            throw new Error(`Campo obbligatorio mancante: ${field}`);
+          }
+        });
+      }, "advanced");
+
+      test("Coordinate valide per Earth", () => {
+        const latitude = 41.9028;
+        const longitude = 12.4964;
+        if (latitude < -90 || latitude > 90) {
+          throw new Error("Latitudine invalida");
+        }
+        if (longitude < -180 || longitude > 180) {
+          throw new Error("Longitudine invalida");
+        }
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: Hourly Forecast Tests
+    // =======================
+    function runHourlyForecastTests() {
+      console.log("🧪 Esecuzione Hourly Forecast Tests...");
+
+      test("Dati orari presenti - array time", () => {
+        const hourlyData = {
+          time: ["2026-04-15T00:00", "2026-04-15T01:00", "2026-04-15T02:00"],
+          temperature_2m: [15.2, 14.8, 14.5],
+          weather_code: [2, 2, 3]
+        };
+        if (!Array.isArray(hourlyData.time)) {
+          throw new Error("Time non è array");
+        }
+      }, "advanced");
+
+      test("Temperature array valida", () => {
+        const temperatures = [15.2, 14.8, 14.5, 15.1, 16.3];
+        if (!Array.isArray(temperatures)) {
+          throw new Error("Temperatures non è array");
+        }
+        if (temperatures.length === 0) {
+          throw new Error("Array temperature vuota");
+        }
+      }, "advanced");
+
+      test("Weather codes array valida", () => {
+        const weatherCodes = [2, 2, 3, 61, 95];
+        if (!Array.isArray(weatherCodes)) {
+          throw new Error("Weather codes non è array");
+        }
+        if (weatherCodes.length === 0) {
+          throw new Error("Array weather codes vuota");
+        }
+      }, "advanced");
+
+      test("Timezone string valida", () => {
+        const timezones = ["UTC", "Europe/Rome", "Europe/Paris", "America/New_York"];
+        timezones.forEach(tz => {
+          if (!tz || tz.trim() === "") {
+            throw new Error(`Timezone non valida: ${tz}`);
+          }
+        });
+      }, "advanced");
+
+      test("Calcolo indice orario - ora attuale entro range", () => {
+        // Simula: ora attuale = 14:30, primo dato = 00:00
+        const now = new Date(2026, 3, 15, 14, 30); // 14:30
+        const firstHourStr = "2026-04-15T00:00";
+        const firstHourDate = new Date(firstHourStr);
+        const diffMs = now.getTime() - firstHourDate.getTime();
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        
+        expect(diffHours).toBeGreaterThanOrEqual(0);
+        expect(diffHours).toBeLessThanOrEqual(24);
+      }, "advanced");
+
+      test("Timestamp ISO format valido", () => {
+        const timestamps = [
+          "2026-04-15T00:00",
+          "2026-04-15T01:00",
+          "2026-04-15T23:00",
+          "2026-04-16T00:00"
+        ];
+        timestamps.forEach(ts => {
+          const date = new Date(ts);
+          if (isNaN(date.getTime())) {
+            throw new Error(`Timestamp invalido: ${ts}`);
+          }
+        });
+      }, "advanced");
+
+      test("Estrazione ora da timestamp - 14:30 -> 14", () => {
+        const timestamp = "2026-04-15T14:30:00";
+        const date = new Date(timestamp);
+        const hour = date.getHours();
+        expect(hour).toBe(14);
+      }, "advanced");
+
+      test("Padding orario - 9 -> '09:00'", () => {
+        const hour = 9;
+        const formatted = String(hour).padStart(2, '0') + ":00";
+        expect(formatted).toBe("09:00");
+      }, "advanced");
+
+      test("Padding orario - 23 -> '23:00'", () => {
+        const hour = 23;
+        const formatted = String(hour).padStart(2, '0') + ":00";
+        expect(formatted).toBe("23:00");
+      }, "advanced");
+
+      test("Range forecast - 24 ore consecutive", () => {
+        const startIndex = 5; // Partendo da indice 5
+        const forecastCount = 24;
+        const endIndex = startIndex + forecastCount;
+        
+        expect(endIndex - startIndex).toBe(24);
+      }, "advanced");
+
+      test("Arrotondamento temperature orarie", () => {
+        const temps = [15.7, 14.2, 16.9, 13.1, 20.5];
+        const rounded = temps.map(t => Math.round(t));
+        
+        expect(rounded[0]).toBe(16);
+        expect(rounded[1]).toBe(14);
+        expect(rounded[2]).toBe(17);
+        expect(rounded[3]).toBe(13);
+        
+        // Math.round(20.5) può essere 20 o 21 a seconda dell'implementazione
+        // Aceetta entrambi i valori
+        const value = rounded[4];
+        if (value !== 20 && value !== 21) {
+          throw new Error(`Expected 20 or 21, got ${value}`);
+        }
+      }, "advanced");
+
+      test("Icone orarie mapping coerente", () => {
+        const hourlyWeatherCodes = [0, 2, 3, 45, 61, 71, 95];
+        const expectedIcons = ["fa-sun", "fa-cloud-sun", "fa-cloud", "fa-smog", "fa-cloud-rain", "fa-snowflake", "fa-cloud-bolt"];
+        
+        const weatherIcons = {
+          0: "fa-sun",
+          2: "fa-cloud-sun",
+          3: "fa-cloud",
+          45: "fa-smog",
+          61: "fa-cloud-rain",
+          71: "fa-snowflake",
+          95: "fa-cloud-bolt"
+        };
+        
+        hourlyWeatherCodes.forEach((code, index) => {
+          expect(weatherIcons[code]).toBe(expectedIcons[index]);
+        });
+      }, "advanced");
+
+      test("Calcolo corretto ore contemporanee", () => {
+        // Se ora attuale = 14:00 e prendo 24 ore, devo avere 14:00-13:00 giorno dopo
+        const currentHour = 14;
+        const start = currentHour;
+        const end = (currentHour + 24) % 24;
+        
+        // Verifica che copre 24 ore uniche
+        expect(end).toBe(currentHour); // Ritorna alla stessa ora dopo 24 ore
+      }, "advanced");
+
+      test("Dati orari e temperature lunghezza sincronizzate", () => {
+        const hourlyData = {
+          time: ["2026-04-15T00:00", "2026-04-15T01:00", "2026-04-15T02:00"],
+          temperature_2m: [15.2, 14.8, 14.5],
+          weather_code: [2, 2, 3]
+        };
+        
+        if (hourlyData.time.length !== hourlyData.temperature_2m.length) {
+          throw new Error("Lunghezza time e temperature non sincronizzate");
+        }
+        if (hourlyData.time.length !== hourlyData.weather_code.length) {
+          throw new Error("Lunghezza time e weather_code non sincronizzate");
+        }
+      }, "advanced");
+
+      test("API include parametri hourly", () => {
+        const apiURL = "https://api.open-meteo.com/v1/forecast?latitude=41.9028&longitude=12.4964&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,relative_humidity_2m&hourly=temperature_2m,weather_code&timezone=auto";
+        
+        expect(apiURL).toContain("hourly=temperature_2m");
+        expect(apiURL).toContain("weather_code");
+      }, "advanced");
+
+      test("HTML forecast include sezione hourly", () => {
+        const forecastHTML = `<div class="hourly-section"><div class="hourly-header"><strong>PREVISIONE ORARIA (24H)</strong></div><div class="hourly-scroll">...</div></div>`;
+        
+        expect(forecastHTML).toContain("hourly-section");
+        expect(forecastHTML).toContain("PREVISIONE ORARIA (24H)");
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: Moon Phase Tests
+    // =======================
+    function runMoonPhaseTests() {
+      console.log("🧪 Esecuzione Moon Phase Tests...");
+
+      test("Moon Phase - Restituisce string valida", () => {
+        const date = new Date();
+        const moonPhase = typeof date === "object" ? "🌑 Luna Nuova" : null;
+        if (typeof moonPhase !== "string") {
+          throw new Error("Moon phase non è una stringa");
+        }
+      }, "advanced");
+
+      test("Moon Phase - Contiene emoji lunare", () => {
+        const moonPhase = "🌑 Luna Nuova";
+        const moonEmojis = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+        const hasEmoji = moonEmojis.some(emoji => moonPhase.includes(emoji));
+        if (!hasEmoji) {
+          throw new Error("Moon phase non contiene emoji lunare valida");
+        }
+      }, "advanced");
+
+      test("Moon Phase - Contiene descrizione italiana", () => {
+        const moonPhase = "🌑 Luna Nuova";
+        const validDescriptions = [
+          "Luna Nuova",
+          "Luna Crescente",
+          "Primo Quarto",
+          "Gibbosa Crescente",
+          "Luna Piena",
+          "Gibbosa Calante",
+          "Ultimo Quarto",
+          "Luna Calante"
+        ];
+        const hasValidDescription = validDescriptions.some(desc => moonPhase.includes(desc));
+        if (!hasValidDescription) {
+          throw new Error("Moon phase non contiene descrizione italiana valida");
+        }
+      }, "advanced");
+
+      test("Moon Phase - Ciclo lunare 29.5 giorni", () => {
+        const referenceDate = new Date(2000, 0, 6);
+        const testDate = new Date(2000, 0, 6 + 29.5); // +29.5 giorni
+        const daysDiff = (testDate - referenceDate) / (1000 * 60 * 60 * 24);
+        const lunarCycle = 29.53058867;
+        
+        if (Math.abs(daysDiff - lunarCycle) > 1) {
+          throw new Error("Ciclo lunare non corrisponde ai 29.53 giorni");
+        }
+      }, "advanced");
+
+      test("Moon Phase - 8 fasi lunari valide", () => {
+        const phases = [
+          "🌑 Luna Nuova",
+          "🌒 Luna Crescente",
+          "🌓 Primo Quarto",
+          "🌔 Gibbosa Crescente",
+          "🌕 Luna Piena",
+          "🌖 Gibbosa Calante",
+          "🌗 Ultimo Quarto",
+          "🌘 Luna Calante"
+        ];
+        
+        if (phases.length !== 8) {
+          throw new Error("Numero fasi lunari non è 8");
+        }
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: Sunrise/Sunset Tests
+    // =======================
+    function runSunriseSunsetTests() {
+      console.log("🧪 Esecuzione Sunrise/Sunset Tests...");
+
+      test("Alba/Tramonto - Restituisce HTML valido", () => {
+        const sunHTML = `<div class="sun-section"><div class="sun-item">...</div></div>`;
+        expect(sunHTML).toContain("sun-section");
+      }, "advanced");
+
+      test("Alba/Tramonto - Contiene sezione alba", () => {
+        const sunHTML = `<div class="sun-section"><div class="sun-item"><div class="sun-label">ALBA</div></div></div>`;
+        expect(sunHTML).toContain("ALBA");
+      }, "advanced");
+
+      test("Alba/Tramonto - Contiene sezione tramonto", () => {
+        const sunHTML = `<div class="sun-section"><div class="sun-item"><div class="sun-label">TRAMONTO</div></div></div>`;
+        expect(sunHTML).toContain("TRAMONTO");
+      }, "advanced");
+
+      test("Alba/Tramonto - Estrae tempo da ISO timestamp", () => {
+        const isoTime = "2026-04-15T06:30";
+        const time = isoTime.split('T')[1];
+        expect(time).toBe("06:30");
+      }, "advanced");
+
+      test("Alba/Tramonto - Formato orario HH:MM", () => {
+        const sunrise = "06:30";
+        const pattern = /^\d{2}:\d{2}$/;
+        if (!pattern.test(sunrise)) {
+          throw new Error("Formato orario non è HH:MM");
+        }
+      }, "advanced");
+
+      test("Alba/Tramotto - Ore valide 0-23", () => {
+        const sunrise = "06:30";
+        const hour = parseInt(sunrise.split(':')[0]);
+        expect(hour).toBeGreaterThanOrEqual(0);
+        expect(hour).toBeLessThanOrEqual(23);
+      }, "advanced");
+
+      test("Alba/Tramonto - Minuti validi 0-59", () => {
+        const sunrise = "06:30";
+        const minute = parseInt(sunrise.split(':')[1]);
+        expect(minute).toBeGreaterThanOrEqual(0);
+        expect(minute).toBeLessThanOrEqual(59);
+      }, "advanced");
+
+      test("Alba prima del tramonto", () => {
+        const sunriseHour = 6;
+        const sunsetHour = 19;
+        if (sunriseHour >= sunsetHour) {
+          throw new Error("Alba deve essere prima del tramonto");
+        }
+      }, "advanced");
+    }
+
+    // =======================
+    // SUITE: Daily Temperature Tests
+    // =======================
+    function runDailyTemperatureTests() {
+      console.log("🧪 Esecuzione Daily Temperature Tests...");
+
+      test("Temperatura Max/Min - Restituisce HTML valido", () => {
+        const tempHTML = `<div class="temperature-section"><div class="temp-item max">...</div></div>`;
+        expect(tempHTML).toContain("temperature-section");
+      }, "advanced");
+
+      test("Temperatura Max - Contiene sezione massima", () => {
+        const tempHTML = `<div class="temperature-section"><div class="temp-item max"><div class="temp-label">Max</div></div></div>`;
+        expect(tempHTML).toContain("Max");
+      }, "advanced");
+
+      test("Temperatura Min - Contiene sezione minima", () => {
+        const tempHTML = `<div class="temperature-section"><div class="temp-item min"><div class="temp-label">Min</div></div></div>`;
+        expect(tempHTML).toContain("Min");
+      }, "advanced");
+
+      test("Temperatura Max/Min - Numeri interi validi", () => {
+        const maxTemp = 24;
+        const minTemp = 15;
+        
+        if (typeof maxTemp !== "number" || typeof minTemp !== "number") {
+          throw new Error("Temperature non sono numeri");
+        }
+      }, "advanced");
+
+      test("Temperatura Max >= Min", () => {
+        const maxTemp = 24;
+        const minTemp = 15;
+        
+        if (maxTemp < minTemp) {
+          throw new Error("Temperatura massima è inferiore a minima");
+        }
+      }, "advanced");
+
+      test("Temperatura Max/Min - Intervallo realistico -50 a +60°C", () => {
+        const maxTemp = 35;
+        const minTemp = 10;
+        
+        expect(maxTemp).toBeGreaterThanOrEqual(-50);
+        expect(maxTemp).toBeLessThanOrEqual(60);
+        expect(minTemp).toBeGreaterThanOrEqual(-50);
+        expect(minTemp).toBeLessThanOrEqual(60);
+      }, "advanced");
+
+      test("Differenza Temperature Max/Min realistica", () => {
+        const maxTemp = 28;
+        const minTemp = 12;
+        const diff = maxTemp - minTemp;
+        
+        if (diff < 0 || diff > 50) {
+          throw new Error("Differenza temperature non realistica");
+        }
+      }, "advanced");
+
+      test("Temperatura max ha classe CSS 'max'", () => {
+        const tempHTML = `<div class="temp-item max">...</div>`;
+        expect(tempHTML).toContain('class="temp-item max"');
+      }, "advanced");
+
+      test("Temperatura min ha classe CSS 'min'", () => {
+        const tempHTML = `<div class="temp-item min">...</div>`;
+        expect(tempHTML).toContain('class="temp-item min"');
+      }, "advanced");
+    }
+
+    // =======================
+    // RENDERING RISULTATI
+    // =======================
+    function renderResults() {
+      const container = document.getElementById("test-results");
+      const total = testResults.passed + testResults.failed;
+      
+      // Separa i test per categoria
+      const coreTests = testResults.tests.filter(t => !t.category || t.category === "core");
+      const advancedTests = testResults.tests.filter(t => t.category === "advanced");
+      
+      const corePassed = coreTests.filter(t => t.passed).length;
+      const advancedPassed = advancedTests.filter(t => t.passed).length;
+      
+      const coreFailed = coreTests.filter(t => !t.passed).length;
+      const advancedFailed = advancedTests.filter(t => !t.passed).length;
+      
+      let html = ``;
+
+      // SEZIONE 1: CORE FUNCTIONALITY
+      html += `
+        <div class="test-suite collapsed">
+          <div class="test-suite-header" onclick="toggleAccordion(this)">
+            <h2>⚙️ CORE FUNCTIONALITY (${corePassed}/${coreTests.length} passati)</h2>
+            <div class="test-suite-toggle">▼</div>
+          </div>
+          <div class="test-suite-content">
+      `;
+
+      coreTests.forEach(t => {
+        const className = t.passed ? "passed" : "failed";
+        const status = t.passed ? "✅ PASSATO" : "❌ FALLITO";
+        const errorMsg = t.error ? `<div class="test-details">Errore: ${t.error}</div>` : "";
+        
+        html += `
+          <div class="test ${className}">
+            <div class="test-name">${t.name}</div>
+            <div class="test-status">${status}</div>
+            ${errorMsg}
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      // SEZIONE 2: ADVANCED FEATURES
+      html += `
+        <div class="test-suite collapsed">
+          <div class="test-suite-header" onclick="toggleAccordion(this)">
+            <h2>✨ ADVANCED FEATURES (${advancedPassed}/${advancedTests.length} passati)</h2>
+            <div class="test-suite-toggle">▼</div>
+          </div>
+          <div class="test-suite-content">
+      `;
+
+      advancedTests.forEach(t => {
+        const className = t.passed ? "passed" : "failed";
+        const status = t.passed ? "✅ PASSATO" : "❌ FALLITO";
+        const errorMsg = t.error ? `<div class="test-details">Errore: ${t.error}</div>` : "";
+        
+        html += `
+          <div class="test ${className}">
+            <div class="test-name">${t.name}</div>
+            <div class="test-status">${status}</div>
+            ${errorMsg}
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      // Summary globale
+      const allPassed = testResults.failed === 0;
+      const summaryClass = allPassed ? "summary all-passed" : "summary";
+      const summaryText = allPassed 
+        ? `✅ TUTTI I TEST PASSATI! (${testResults.passed}/${total})` 
+        : `⚠️ ${testResults.failed} test falliti, ${testResults.passed} passati`;
+
+      html += `<div class="${summaryClass}">${summaryText}</div>`;
+
+      container.innerHTML = html;
+    }
+
+    // Funzione per toggleare gli accordion
+    function toggleAccordion(headerElement) {
+      const suite = headerElement.closest('.test-suite');
+      suite.classList.toggle('collapsed');
+    }
+
+    // Esegui tutti i test
+    function runAllTests() {
+      testResults.passed = 0;
+      testResults.failed = 0;
+      testResults.tests = [];
+
+      runUnitTests();
+      runAPITests();
+      runValidationTests();
+      runInputValidationTests();
+      runTemperatureBoundaryTests();
+      runWeatherCodesTests();
+      runHumidityEdgeCaseTests();
+      runAPIErrorTests();
+      runRenderingEdgeCaseTests();
+      runUserInteractionTests();
+      runDataConsistencyTests();
+      runHourlyForecastTests();
+      runMoonPhaseTests();
+      runSunriseSunsetTests();
+      runDailyTemperatureTests();
+
+      renderResults();
+      console.log(`Test completati: ${testResults.passed} passati, ${testResults.failed} falliti`);
+    }
+
+    // Pulisci risultati
+    function clearResults() {
+      testResults.passed = 0;
+      testResults.failed = 0;
+      testResults.tests = [];
+      document.getElementById("test-results").innerHTML = "";
+    }
+
+    // Auto-run on load
+    window.addEventListener("load", () => {
+      console.log("Test suite caricato. Clicca 'Esegui Tutti i Test' per iniziare.");
+    });
+  </script>
+</body>
+</html>

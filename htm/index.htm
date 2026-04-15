@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Meteo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <main class="weather-app">
+    <div class="weather-card">
+      <div class="header-bar">
+        <h1>App Meteo</h1>
+        <button id="themeToggleBtn" class="theme-toggle" title="Attiva/Disattiva tema scuro">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+      <p class="app-subtitle">
+        Cerca una città e visualizza meteo attuale, temperatura, vento e descrizione.
+      </p>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="cityInput"
+          placeholder="Inserisci una città"
+          aria-label="Inserisci una città"
+        >
+        <button id="searchBtn" type="button">Cerca</button>
+        <button id="clearBtn" type="button" title="Ripulisci ricerca">✕</button>
+      </div>
+
+      <div id="recentCitiesContainer" class="recent-cities" style="display: none;">
+        <label class="recent-cities-label">🕐 Ultime ricerche</label>
+        <div id="recentCitiesList" class="recent-cities-list"></div>
+      </div>
+
+      <div id="result" class="result-box">
+        <p class="result-placeholder">
+          Inserisci una città per visualizzare i dati meteo.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/script.js"></script>
+</body>
+</html>

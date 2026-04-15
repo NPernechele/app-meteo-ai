@@ -1,0 +1,655 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+/* ============================================
+   RESET & BASE STYLES
+   ============================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ============================================
+   LAYOUT
+   ============================================ */
+.container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f1f5f9;
+  text-transform: uppercase;
+}
+
+p {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+button {
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #ffffff;
+  border: none;
+  padding: 0.875rem 1.5rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 1rem 0.5rem 1rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.2s ease;
+  font-family: 'Montserrat', sans-serif;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(56, 189, 248, 0.3);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   SECTION: HEADER
+   ============================================ */
+.test-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.test-header h1 {
+  margin-bottom: 0.5rem;
+}
+
+.test-header p {
+  color: #94a3b8;
+  font-size: 1rem;
+}
+
+/* ============================================
+   SECTION: CONTROLS
+   ============================================ */
+.test-controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  justify-content: center;
+}
+
+.test-controls button {
+  margin: 0;
+}
+
+/* ============================================
+   SECTION: RESULTS
+   ============================================ */
+.test-results {
+  margin-top: 2rem;
+}
+
+/* ============================================
+   COMPONENT: TEST SUITE
+   ============================================ */
+.test-suite {
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(71, 85, 105, 0.3);
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.test-suite-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2rem;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.test-suite-header:hover {
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.test-suite-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #f1f5f9;
+  flex: 1;
+}
+
+.test-suite-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(56, 189, 248, 0.15);
+  border-radius: 8px;
+  color: #38bdf8;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.test-suite.collapsed .test-suite-toggle {
+  transform: rotate(-90deg);
+}
+
+.test-suite-content {
+  padding: 0 2rem 2rem;
+  max-height: 3000px;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.test-suite.collapsed .test-suite-content {
+  max-height: 0;
+  padding: 0 2rem;
+  overflow: hidden;
+}
+
+/* ============================================
+   COMPONENT: TEST ITEM
+   ============================================ */
+.test {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.5) 0%, rgba(30, 41, 59, 0.3) 100%);
+  border-left: 4px solid #38bdf8;
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.test:hover {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.7) 0%, rgba(30, 41, 59, 0.5) 100%);
+}
+
+.test.passed {
+  border-left-color: #10b981;
+}
+
+.test.passed:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%);
+}
+
+.test.failed {
+  border-left-color: #ef4444;
+}
+
+.test.failed:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.08) 100%);
+}
+
+.test-name {
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.test-status {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.test.passed .test-status {
+  color: #10b981;
+}
+
+.test.failed .test-status {
+  color: #ef4444;
+}
+
+.test-details {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  font-family: 'Monaco', 'Courier New', monospace;
+  word-break: break-all;
+  border-left: 2px solid #f59e0b;
+}
+
+/* ============================================
+   COMPONENT: SUMMARY
+   ============================================ */
+.summary {
+  background: rgba(30, 41, 59, 0.6);
+  border: 2px solid rgba(71, 85, 105, 0.3);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  animation: slideUp 0.4s ease;
+}
+
+.summary.all-passed {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
+  border-color: #10b981;
+  color: #10b981;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.summary.some-failed {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(249, 115, 22, 0.1) 100%);
+  border-color: #ef4444;
+  color: #fca5a5;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.test-suite {
+  animation: slideUp 0.3s ease;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - MOBILE (max-width: 440px)
+   ============================================ */
+@media screen and (max-width: 440px) {
+  body {
+    padding: 1rem 0.75rem;
+  }
+
+  .container {
+    padding: 0 0.75rem;
+    max-width: 100%;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1rem;
+  }
+
+  .test-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .test-controls {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .test-controls button {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .test-suite {
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .test-suite-header {
+    padding: 1.25rem;
+    gap: 0.75rem;
+  }
+
+  .test-suite-header h2 {
+    font-size: 1rem;
+  }
+
+  .test-suite-toggle {
+    width: 28px;
+    height: 28px;
+    font-size: 1rem;
+  }
+
+  .test-suite-content {
+    padding: 0 1rem 1rem;
+  }
+
+  .test {
+    padding: 0.5rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .test-name {
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .test-status {
+    font-size: 0.8rem;
+  }
+
+  .test-details {
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .summary {
+    font-size: 0.95rem;
+    padding: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+  }
+
+  button {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - TABLET (441px - 768px)
+   ============================================ */
+@media screen and (min-width: 441px) and (max-width: 768px) {
+  body {
+    padding: 1.5rem;
+  }
+
+  .container {
+    max-width: 600px;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+  }
+
+  .test-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .test-controls {
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .test-controls button {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .test-suite {
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    border-radius: 14px;
+  }
+
+  .test-suite-header {
+    padding: 1.5rem;
+    gap: 0.875rem;
+  }
+
+  .test-suite-header h2 {
+    font-size: 1.1rem;
+  }
+
+  .test-suite-toggle {
+    width: 30px;
+    height: 30px;
+    font-size: 1.1rem;
+  }
+
+  .test-suite-content {
+    padding: 0 1.5rem 1.5rem;
+  }
+
+  .test {
+    padding: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .test-name {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .test-status {
+    font-size: 0.85rem;
+  }
+
+  .test-details {
+    font-size: 0.8rem;
+    margin-top: 0.65rem;
+  }
+
+  .summary {
+    font-size: 1rem;
+    padding: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  button {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - DESKTOP (min-width: 769px)
+   ============================================ */
+@media screen and (min-width: 769px) {
+  body {
+    padding: 2rem;
+  }
+
+  .container {
+    max-width: 1000px;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .test-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .test-header h1 {
+    margin-bottom: 0.75rem;
+  }
+
+  .test-header p {
+    font-size: 1.05rem;
+    color: #cbd5e1;
+  }
+
+  .test-controls {
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    justify-content: center;
+  }
+
+  .test-controls button {
+    padding: 0.9rem 2rem;
+    font-size: 0.95rem;
+    margin: 0 0.5rem;
+  }
+
+  .test-results {
+    margin-top: 2.5rem;
+  }
+
+  .test-suite {
+    padding: 0;
+    margin-bottom: 2rem;
+    border-radius: 20px;
+  }
+
+  .test-suite-header {
+    padding: 2.25rem;
+    gap: 1.25rem;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .test-suite.collapsed .test-suite-header {
+    border-radius: 20px;
+  }
+
+  .test-suite-header h2 {
+    font-size: 1.35rem;
+  }
+
+  .test-suite-toggle {
+    width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+  }
+
+  .test-suite-content {
+    padding: 0 2.25rem 2.25rem;
+    border-radius: 0 0 20px 20px;
+  }
+
+  .test {
+    padding: 1rem;
+    margin-bottom: 0.875rem;
+    border-radius: 12px;
+    border-left-width: 5px;
+  }
+
+  .test-name {
+    font-size: 1rem;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+
+  .test-status {
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+  }
+
+  .test-details {
+    font-size: 0.85rem;
+    margin-top: 0.875rem;
+    padding: 1rem;
+    border-radius: 8px;
+  }
+
+  .summary {
+    font-size: 1.15rem;
+    padding: 2rem;
+    margin-top: 2.5rem;
+    border-radius: 20px;
+    border-width: 3px;
+  }
+
+  button {
+    padding: 0.95rem 1.75rem;
+    font-size: 0.95rem;
+    margin: 0 0.75rem;
+    border-radius: 12px;
+  }
+
+  button:hover {
+    box-shadow: 0 12px 24px rgba(56, 189, 248, 0.4);
+  }
+
+  p {
+    font-size: 1rem;
+  }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+.text-center {
+  text-align: center;
+}
+
+.mt-2 {
+  margin-top: 2rem;
+}
+
+.mb-2 {
+  margin-bottom: 2rem;
+}
+
+.opacity-70 {
+  opacity: 0.7;
+}
